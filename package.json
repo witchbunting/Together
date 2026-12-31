@@ -1,0 +1,40 @@
+{
+  "name": "together",
+  "productName": "Together",
+  "version": "0.5.3",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": "github:witchbunting/Together",
+  "main": "out/main.js",
+  "scripts": {
+    "dev": "npm run build && electron .",
+    "test": "vitest run tests/unit",
+    "test:e2e": "npm run lite && playwright test",
+    "test:lite-screen": "node scripts/picker.cjs && set LITE_TEST_CAPTURE=--force-renderer-accessibility&& playwright test lite.e2e -g standalone --output=test-results-lite",
+    "test:watch": "set TEST_BILI=1&& playwright test watch.e2e online.e2e --output=test-results-tv",
+    "test:pair": "playwright test pair.e2e --output=test-results-pair",
+    "test:window": "node scripts/picker.cjs && set LITE_TEST_CAPTURE=--force-renderer-accessibility&& playwright test window.e2e --output=test-results-window",
+    "test:lite-soak": "set LITE_SOAK=1800&& playwright test lite.e2e -g endurance --output=test-results-endurance",
+    "test:soak": "npm run build && set TOGETHER_SOAK=1&& playwright test soak --output=soak-results",
+    "verify": "node scripts/verify.cjs",
+    "build": "tsc -p desktop && tsc --noEmit && vite build",
+    "android": "tsc --noEmit && vite build --config android/vite.config.ts && node scripts/android.cjs",
+    "android:test": "vite build --config android/vite.config.ts && node scripts/android.cjs --test",
+    "lite": "npm run build && node scripts/lite.cjs",
+    "dist": "npm run build && node scripts/lite.cjs && node scripts/dist.cjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "electron": "44.3.0",
+    "lucide-react": "1.91.0",
+    "prettier": "3.10.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "4.1.12"
+  }
+}

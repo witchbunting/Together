@@ -1,0 +1,206 @@
+@media (max-width: 700px) {
+  .lobby {
+    min-height: 100dvh;
+    display: block;
+  }
+  aside {
+    position: relative;
+    height: clamp(94px, 20vh, 164px);
+  }
+  .evening {
+    top: auto;
+    bottom: -12%;
+    left: auto;
+    right: 0;
+    width: 65%;
+    height: auto;
+    mask-image: linear-gradient(90deg, transparent, black 38%);
+  }
+  aside {
+    background: linear-gradient(160deg, #6a64a7, #272344 75%);
+  }
+  aside .brand {
+    top: 12px;
+    left: 5%;
+    font-size: 18px;
+    text-shadow: 0 2px 6px #141332aa;
+  }
+  .caption {
+    display: none;
+  }
+  article {
+    padding: 12px 0 18px;
+  }
+  .entry {
+    padding: 5px 0;
+  }
+  .entry h2 {
+    font-size: 24px;
+  }
+  .entry > h2 + p {
+    margin: 6px 0 15px;
+    font-size: 13px;
+  }
+  .signal textarea {
+    height: 76px;
+    font-size: 16px;
+  }
+  .signal textarea[readonly] {
+    height: 62px;
+    font-size: 12px;
+  }
+  .divider {
+    margin: 15px 0;
+  }
+  .privacy {
+    margin-top: 17px;
+    align-items: flex-start;
+  }
+  .in-call {
+    min-height: 100dvh;
+    padding: 0 10px 10px;
+  }
+  header {
+    height: 58px;
+  }
+  header .brand h1 {
+    font-size: 17px;
+  }
+  header .brand svg {
+    width: 22px;
+    height: 22px;
+  }
+  header .brand {
+    gap: 4px;
+  }
+  .status {
+    position: static;
+    transform: none;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .danger {
+    padding: 0 10px;
+    font-size: 14px;
+    min-height: 36px;
+  }
+  .stage {
+    height: calc(100dvh - 249px);
+    border-radius: 14px;
+  }
+  .stage.focus {
+    height: 100dvh;
+  }
+  video[data-testid='local-camera'],
+  .sharing video[data-testid='remote-camera'] {
+    width: 28%;
+    aspect-ratio: 3/4;
+    inset: auto 9px 9px auto;
+  }
+  .sharing video[data-testid='remote-camera'] {
+    right: calc(28% + 16px);
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px 0;
+  }
+  .controls button {
+    font-size: 14px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 5px;
+  }
+  .controls button:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+  .picker {
+    padding: 17px;
+    max-height: 90dvh;
+  }
+  .remote-state {
+    left: 8px;
+    bottom: 9px;
+    gap: 4px;
+  }
+  .share-state {
+    left: 8px;
+    top: 8px;
+  }
+  summary {
+    font-size: 12px;
+  }
+  .report {
+    overflow: auto;
+  }
+  .report button {
+    position: sticky;
+    left: 0;
+  }
+  .start {
+    min-height: 46px;
+  }
+  button,
+  .file {
+    touch-action: manipulation;
+  }
+}
+@media (orientation: landscape) and (max-height: 490px) {
+  .in-call {
+    padding: 0 10px;
+  }
+  header {
+    height: 48px;
+  }
+  .stage {
+    min-height: 0;
+    height: calc(100dvh - 126px);
+  }
+  .stage.focus {
+    height: 100dvh;
+  }
+  .controls {
+    display: flex;
+    padding: 8px 0;
+  }
+  .controls button {
+    font-size: 13px;
+    min-height: 37px;
+    padding: 0 8px;
+  }
+  .lobby aside {
+    display: none;
+  }
+  .lobby {
+    display: block;
+  }
+  .lobby article {
+    max-width: 560px;
+    margin: auto;
+  }
+}
+@media (max-width: 700px) {
+  .in-call:has(.watchBar) .stage {
+    height: clamp(150px, 32dvh, 320px);
+    min-height: 0;
+  }
+  .watchBar {
+    gap: 6px;
+    padding: 9px;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .watchBar .actions {
+    width: 100%;
+    justify-content: center;
+  }
+  .watchBar .actions button {
+    min-height: 38px;
+    padding: 0 10px;
+    flex: auto;
+  }
+  .watchBar .actions button:last-child {
+    flex: none;
+  }
+}
