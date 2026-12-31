@@ -4,12 +4,12 @@
 
 可免费学习、修改及分享，保留版权与许可声明并注明改动。禁止售卖、付费服务、广告变现和集成到商业产品。第三方组件按其原许可使用。
 
-Windows x64 和 Android 双人视频陪伴应用，版本 0.5.5。共享一套 React / TypeScript 界面和 WebRTC 核心。
+Windows x64 和 Android 双人视频陪伴应用，版本 0.5.6。共享一套 React / TypeScript 界面和 WebRTC 核心。
 
-- [Windows 完整版安装包](https://github.com/witchbunting/Together/releases/download/v0.5.5/Together-0.5.5-Setup-x64.exe) 安装到当前用户的本地应用目录，带桌面、开始菜单快捷方式和卸载入口。
-- [Android 安装包](https://github.com/witchbunting/Together/releases/download/v0.5.5/Together-0.5.5-android.apk) 支持 Android 10 及以上，需要可用的系统 WebView。[安卓使用及构建说明](./Android说明.md)
-- [单文件轻量版](https://github.com/witchbunting/Together/releases/download/v0.5.5/Together-0.5.5-x64.exe) 内嵌网页、宿主和加载器，复用系统 .NET Framework 和 Microsoft Edge WebView2 运行时。程序在 %LOCALAPPDATA%\\Together\\Lite 下释放带校验的原生加载器并创建运行时配置。单文件指分发方式。系统运行时占用另计。
-- [自带运行环境版](https://github.com/witchbunting/Together/releases/download/v0.5.5/Together-0.5.5-win-x64.zip) 包含 Electron 44.3.0。完整解压后启动 Together.exe。
+- [Windows 完整版安装包](https://github.com/witchbunting/Together/releases/download/v0.5.6/Together-0.5.6-Setup-x64.exe) 安装到当前用户的本地应用目录，带桌面、开始菜单快捷方式和卸载入口。
+- [Android 安装包](https://github.com/witchbunting/Together/releases/download/v0.5.6/Together-0.5.6-android.apk) 支持 Android 10 及以上，需要可用的系统 WebView。[安卓使用及构建说明](./Android说明.md)
+- [单文件轻量版](https://github.com/witchbunting/Together/releases/download/v0.5.6/Together-0.5.6-x64.exe) 内嵌网页、宿主和加载器，复用系统 .NET Framework 和 Microsoft Edge WebView2 运行时。程序在 %LOCALAPPDATA%\\Together\\Lite 下释放带校验的原生加载器并创建运行时配置。单文件指分发方式。系统运行时占用另计。
+- [自带运行环境版](https://github.com/witchbunting/Together/releases/download/v0.5.6/Together-0.5.6-win-x64.zip) 包含 Electron 44.3.0。完整解压后启动 Together.exe。
 - [使用说明与网络排查](./使用说明.txt)
 
 ![Together 主界面](./docs/home.png)
@@ -25,7 +25,7 @@ Windows 完整版和免安装版会打开安装向导，安装到当前用户目
 
 电脑可以运行安装版、单文件版或解压版。手机安装同一版号的 APK。首次启动不采集摄像头、麦克风或屏幕。无需注册，无遥测，通话无需外部服务器。只有双方主动使用一起看时才会加载 B 站内容。应用不替双方发送邀请。
 
-1. 双方使用 0.5.5。建议有可达公网地址的一方点「创建链接」并复制或出示静态二维码，私下发给另一方。链接包含地址和随机密钥，持有者可尝试加入，勿公开或粘贴到网页。
+1. 双方使用 0.5.6。建议有可达公网地址的一方点「创建链接」并复制或出示静态二维码，私下发给另一方。链接包含地址和随机密钥，持有者可尝试加入，勿公开或粘贴到网页。
 2. 另一方在 Together 粘贴一次并点「加入通话」，或直接点「扫码加入」用摄像头扫码（也支持从图片识别或直接 Ctrl+V 粘贴二维码截图）。双方保持窗口打开。若无法取得邀请，可换另一端创建，或改用「创建邀请」手动交换完整 JSON。
 3. 摄像头不可用时，先在首页点「摄像头自检」，选择设备并确认有实时画面。关闭自检会释放设备。通话中可在设置切换摄像头，选择保存在本机。自动模式通过名称识别常见虚拟设备，优先使用其余摄像头。切换时先检测新视频首帧，失败时保留原视频。
 4. 任一方点「共享屏幕」，Windows 可选择应用窗口或整个屏幕。窗口默认关闭声音，完整版可以另外分享系统声音，包括其他应用。轻量版请在系统对话框中选同一类型，整屏可勾选声音。停止共享后对方可以接手。

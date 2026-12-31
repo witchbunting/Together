@@ -1,4 +1,4 @@
-Together 0.5.5　双人视频陪伴　Windows x64 与 Android
+Together 0.5.6　双人视频陪伴　Windows x64 与 Android
 
 仅限非商业使用。许可全文 https://github.com/witchbunting/Together/blob/main/LICENSE
 发布页 https://github.com/witchbunting/Together/releases/latest
@@ -8,15 +8,15 @@ Windows 完整版和免安装版会打开安装向导，安装到当前用户目
 
 一、第一次使用
 
-安卓端安装 Together-0.5.5-android.apk，要求 Android 10 或更高版本和可用的系统 WebView。电脑和手机可使用同一条链接或扫码连接。手机端需要打开摄像头或麦克风时再授权。通话时建议保持屏幕点亮。
+安卓端安装 Together-0.5.6-android.apk，要求 Android 10 或更高版本和可用的系统 WebView。电脑和手机可使用同一条链接或扫码连接。手机端需要打开摄像头或麦克风时再授权。通话时建议保持屏幕点亮。
 
-Windows 完整版双击 Together-0.5.5-Setup-x64.exe 安装，仅为当前用户创建桌面和开始菜单快捷方式。可通过 Windows「已安装的应用」卸载。更新前请退出旧版。
-轻量版直接运行 Together-0.5.5-x64.exe。使用 Windows 的 Microsoft Edge WebView2 运行时。
+Windows 完整版双击 Together-0.5.6-Setup-x64.exe 安装，仅为当前用户创建桌面和开始菜单快捷方式。可通过 Windows「已安装的应用」卸载。更新前请退出旧版。
+轻量版直接运行 Together-0.5.6-x64.exe。使用 Windows 的 Microsoft Edge WebView2 运行时。
 若缺少该运行时或系统选择框异常，请改用完整版。也可使用免安装完整版，将 ZIP 全部解压，再打开其中的 Together\Together.exe，保留同目录文件。
 同一版号的两个版本可互通。无需安装 Node.js、注册账号或配置服务器。
 首次测试推荐 Windows 11 和耳机。打开时所有采集均处于关闭状态。
 
-二、一次粘贴或扫码连接（两端均使用 0.5.5）
+二、一次粘贴或扫码连接（两端均使用 0.5.6）
 
 1. 建议由有可达公网 IPv4、IPv6 或局域网地址的电脑点「创建链接」，复制链接或出示二维码。
 2. 私下发给对方，保持窗口打开。对方在 Together 里粘贴完整 together:// 链接点「加入通话」，或点「扫码加入」用摄像头扫码（也支持从图片识别或按 Ctrl+V 粘贴截图）。无需回传应答。链接用一次或 10 分钟后失效，不能用浏览器打开。
