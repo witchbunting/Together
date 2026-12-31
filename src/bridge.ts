@@ -10,7 +10,7 @@ declare global {
       mobile?: boolean
       update: (command: string) => Promise<string>
       player: (value: string) => Promise<string>
-      wire: (op: 'listen' | 'close' | 'exchange', value: string) => Promise<string>
+      wire: (op: 'listen' | 'standby' | 'reply' | 'close' | 'exchange', value: string) => Promise<string>
       watch?: (callback: (answer: string) => void) => void
       systemPicker?: boolean
       save: (kind: 'signal' | 'diagnostics', value: string) => Promise<boolean>

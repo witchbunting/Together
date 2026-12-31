@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { readLink, box } from '../../src/direct'
+import { readLink, box, validPeer } from '../../src/direct'
 import { cameraTrack } from '../../src/camera'
 import { vi } from 'vitest'
 it('validates the lifetime and limits the addresses in the link', () => {
@@ -43,4 +43,18 @@ it('tries the same camera with plain constraints on unsupported capture settings
   } finally {
     vi.unstubAllGlobals()
   }
+})
+it('validates multi-device paired records with id and name', () => {
+  const base = {
+    id: 'peer-1',
+    name: '书房电脑',
+    hosts: ['192.168.1.9'],
+    secret: 'A'.repeat(43),
+    side: 0 as const,
+  }
+  expect(validPeer(base)).toBe(true)
+  expect(validPeer({ ...base, id: '' })).toBe(false)
+  expect(validPeer({ ...base, name: '   ' })).toBe(false)
+  expect(validPeer({ ...base, name: '名'.repeat(41) })).toBe(false)
+  expect(validPeer({ ...base, hosts: ['127.0.0.1'] })).toBe(false)
 })

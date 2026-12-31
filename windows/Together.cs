@@ -217,10 +217,14 @@ sealed class TogetherWindow : Form {
                 string state=await Player(value);
                 Post(new{id,ok=true,result=state});return;
             }
-            if(kind=="listen"||kind=="close"||kind=="exchange"){
+            if(kind=="listen"||kind=="standby"||kind=="reply"||kind=="close"||kind=="exchange"){
                 if(value.Length>196608||value.Contains("\n")||value.Contains("\r"))throw new ArgumentException();
                 string result="ok";
                 if(kind=="close")direct.Dispose();
+                else if(kind=="reply")direct.Reply(value);
+                else if(kind=="standby")direct.Standby(value,answer=>{
+                    if(!IsDisposed)BeginInvoke((Action)(()=>Post(new{answer})));
+                });
                 else if(kind=="listen")direct.Listen(value,answer=>{
                     if(!IsDisposed)BeginInvoke((Action)(()=>Post(new{answer})));
                 });

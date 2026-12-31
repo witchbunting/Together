@@ -14,6 +14,7 @@ import {
   HeartHandshake,
   LockKeyhole,
   PhoneOff,
+  Pencil,
   QrCode as QrCodeIcon,
   Video,
   X,
@@ -52,10 +53,12 @@ export function App() {
   const [scanning, setScanning] = useState(false)
   const closeScan = useCallback(() => setScanning(false), [])
   const [input, change] = useState('')
-  const [forget, confirmForget] = useState(false)
+  const [forgetId, setForgetId] = useState('')
+  const [editingId, setEditingId] = useState('')
+  const [editingName, setEditingName] = useState('')
   const [copied, copy] = useState(false)
   useEffect(() => {
-    const stop = () => call.close()
+    const stop = () => call.close('', true)
     window.addEventListener('beforeunload', stop)
     return () => window.removeEventListener('beforeunload', stop)
   }, [call])
@@ -71,7 +74,7 @@ export function App() {
   const label = call.fast ? '链接' : call.role === 'offer' ? '邀请' : '应答'
   const send = call.output && (
     <div className="signal">
-      <QrCode value={call.output} label={label} />
+      {call.fast && <QrCode value={call.output} label={label} />}
       <textarea
         spellCheck={false}
         aria-label="本端信息"
@@ -136,10 +139,12 @@ export function App() {
           {idle ? (isDirect(input) || !input.trim() ? '加入通话' : '生成应答') : '应用应答'}
           <ArrowRight />
         </button>
-        <button type="button" onClick={() => setScanning(true)}>
-          <QrCodeIcon />
-          {idle ? '扫码加入' : '扫码接收应答'}
-        </button>
+        {idle && (
+          <button type="button" onClick={() => setScanning(true)}>
+            <QrCodeIcon />
+            扫码加入
+          </button>
+        )}
         <label className="file">
           <FileUp />
           导入文件
@@ -277,7 +282,7 @@ export function App() {
           )}
           {scanning && (
             <QrScanner
-              title={idle ? '扫码加入或接收邀请' : '扫码接收应答'}
+              title="扫码加入通话"
               close={closeScan}
               onDecoded={(text) => {
                 setScanning(false)
@@ -286,9 +291,23 @@ export function App() {
               initialCameraId={call.cameraId}
             />
           )}
+          {idle && call.incoming && (
+            <div className="shade">
+              <div className="picker" role="dialog" aria-label="收到连接请求">
+                <h2>「{call.incoming.peer.name}」发来连接请求</h2>
+                <p>这是你之前保存的设备。接受后会立即建立直连。</p>
+                <button className="primary" onClick={() => void call.acceptIncoming()}>
+                  接受连接
+                </button>
+                <button onClick={() => call.rejectIncoming()}>拒绝</button>
+              </div>
+            </div>
+          )}
           <h2>
             {!idle && call.reconnecting
-              ? '正在寻找已配对设备'
+              ? call.ringing
+                ? `正在等待「${call.targetPeer?.name || '对方'}」接受连接`
+                : `正在连接「${call.targetPeer?.name || '已保存设备'}」`
               : idle
                 ? '开始双人通话'
                 : waiting
@@ -305,11 +324,13 @@ export function App() {
           </h2>
           <p>
             {!idle && call.reconnecting
-              ? '请对方也点击「连接已配对设备」。双方会尝试上次的网络地址，最多等待 60 秒。'
+              ? call.ringing
+                ? '已发送连接请求，等待对方点击「接受连接」（最多 60 秒）。'
+                : '已尝试发送连接请求，也可请对方点击连接（最多 60 秒）。'
               : idle
                 ? call.pair.saved
-                  ? '双方点击连接即可重连。网络地址变更时可重新创建链接。'
-                  : '一人发送链接，另一人粘贴加入。无需回传应答。'
+                  ? '点击已保存设备可直接发送连接请求，对方同意后立即直连。'
+                  : '一人发送链接，另一人粘贴或扫码加入。无需回传应答。'
                 : waiting
                   ? call.fast
                     ? '保持窗口打开，对方加入后自动连接。链接仅本次使用，10 分钟内有效。'
@@ -320,27 +341,81 @@ export function App() {
           </p>
           {idle ? (
             <>
-              {call.pair.saved && (
-                <div className="paired">
-                  <button
-                    className="primary"
-                    onClick={() => {
-                      confirmForget(false)
-                      change('')
-                      void call.start(undefined, true, true)
-                    }}
-                  >
-                    连接已配对设备
-                  </button>
-                  <button
-                    className="quiet"
-                    onClick={() => {
-                      if (forget) call.pair.forget()
-                      confirmForget(!forget)
-                    }}
-                  >
-                    {forget ? '确认忘记' : '忘记设备'}
-                  </button>
+              {call.pair.list.length > 0 && (
+                <div className="savedList" aria-label="已保存设备">
+                  {call.pair.list.map((peer, idx) => (
+                    <div key={peer.id} className="savedItem">
+                      {editingId === peer.id ? (
+                        <div className="renameRow">
+                          <input
+                            aria-label="设备名称"
+                            value={editingName}
+                            maxLength={40}
+                            autoFocus
+                            onChange={(e) => setEditingName(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                call.pair.rename(peer.id, editingName)
+                                setEditingId('')
+                              } else if (e.key === 'Escape') setEditingId('')
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="quiet"
+                            onClick={() => {
+                              call.pair.rename(peer.id, editingName)
+                              setEditingId('')
+                            }}
+                          >
+                            保存
+                          </button>
+                          <button type="button" className="quiet" onClick={() => setEditingId('')}>
+                            取消
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="savedName">
+                          <strong>{peer.name}</strong>
+                          <button
+                            type="button"
+                            className="quiet iconBtn"
+                            aria-label={`重命名 ${peer.name}`}
+                            title="重命名设备"
+                            onClick={() => {
+                              setEditingId(peer.id)
+                              setEditingName(peer.name)
+                            }}
+                          >
+                            <Pencil />
+                          </button>
+                        </div>
+                      )}
+                      <div className="savedActions">
+                        <button
+                          className={idx === 0 ? 'primary' : 'secondary'}
+                          onClick={() => {
+                            setForgetId('')
+                            change('')
+                            void call.connectPeer(peer)
+                          }}
+                        >
+                          发送连接请求
+                        </button>
+                        <button
+                          className="quiet"
+                          onClick={() => {
+                            if (forgetId === peer.id) {
+                              call.pair.forget(peer.id)
+                              setForgetId('')
+                            } else setForgetId(peer.id)
+                          }}
+                        >
+                          {forgetId === peer.id ? '确认忘记' : '忘记'}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
               <button

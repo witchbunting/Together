@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import jsQR from 'jsqr'
 import { ImageUp, SwitchCamera, X } from 'lucide-react'
 import { cameraOptions, cameraTrack, deviceError, isVirtual } from './camera'
-import { QrCollector } from './qr'
+import { readQrDirect } from './qr'
 
 async function decodeImageSource(source: Blob): Promise<string | null> {
   const bitmap = await createImageBitmap(source)
@@ -43,31 +43,22 @@ export function QrScanner({
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const scanCanvasRef = useRef<HTMLCanvasElement | null>(null)
-  const collectorRef = useRef(new QrCollector())
   const doneRef = useRef(false)
   const [note, setNote] = useState('正在打开摄像头…')
-  const [progress, setProgress] = useState<{ received: number; total: number; mask: boolean[] } | null>(null)
   const [facing, setFacing] = useState<'environment' | 'user'>('environment')
   const [cameraId, setCameraId] = useState(initialCameraId)
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([])
   const mobile = !!window.together.mobile
 
   const handlePayload = useCallback(
-    async (raw: string, fromImage = false) => {
+    (raw: string, fromImage = false) => {
       if (doneRef.current) return
-      const res = await collectorRef.current.feed(raw)
-      if (doneRef.current) return
-      if (res.status === 'done') {
+      const link = readQrDirect(raw)
+      if (link) {
         doneRef.current = true
-        onDecoded(res.text)
-      } else if (res.status === 'progress') {
-        setProgress({ received: res.received, total: res.total, mask: res.mask })
-        setNote(`已识别 ${res.received} / ${res.total} 帧，请保持对准…`)
-      } else if (res.status === 'error') {
-        setProgress(null)
-        setNote(res.message)
+        onDecoded(link)
       } else if (fromImage) {
-        setNote('图片中的二维码不是有效的 Together 连接信息。')
+        setNote('图片中的二维码不是有效的 Together 直连链接。')
       }
     },
     [onDecoded],
@@ -81,7 +72,7 @@ export function QrScanner({
           setNote('未在图片中识别到二维码，请确认画面清晰且完整。')
           return
         }
-        await handlePayload(text, true)
+        handlePayload(text, true)
       } catch {
         setNote('无法读取图片，请重试。')
       }
@@ -140,7 +131,7 @@ export function QrScanner({
         track = t
         video.srcObject = new MediaStream([t])
         void video.play().catch(() => {})
-        setNote('请将二维码放入取景框内，或直接 Ctrl+V 粘贴截图')
+        setNote('请将直连二维码放入取景框内，或直接 Ctrl+V 粘贴截图')
         const canvas =
           scanCanvasRef.current || (scanCanvasRef.current = document.createElement('canvas'))
         const ctx = canvas.getContext('2d', { willReadFrequently: true })!
@@ -158,7 +149,7 @@ export function QrScanner({
           const img = ctx.getImageData(0, 0, w, h)
           const attempt = tick++ % 4 === 0 ? 'attemptBoth' : 'dontInvert'
           const code = jsQR(img.data, w, h, { inversionAttempts: attempt })
-          if (code?.data) void handlePayload(code.data)
+          if (code?.data) handlePayload(code.data)
         }, 90)
       })
       .catch((e) => {
@@ -196,15 +187,6 @@ export function QrScanner({
           <video ref={videoRef} muted autoPlay playsInline />
           <div className="qrFrame" aria-hidden="true" />
         </div>
-        {progress && (
-          <div className="qrProgress" role="progressbar" aria-valuenow={progress.received} aria-valuemax={progress.total}>
-            <div className="qrDots">
-              {progress.mask.map((ok, i) => (
-                <span key={i} className={ok ? 'dot active' : 'dot'} />
-              ))}
-            </div>
-          </div>
-        )}
         <p role="status">{note}</p>
         {!mobile && devices.length > 1 && (
           <select

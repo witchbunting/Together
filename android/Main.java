@@ -144,8 +144,14 @@ public final class Main extends Activity {
                     if("update".equals(op)){update.run(Main.this,id,value);return;}
                     if("player".equals(op)){player(id,value);return;}
                     if("close".equals(op)){direct.close();reply(id,"ok");return;}
-                    if(("listen".equals(op)||"exchange".equals(op))&&value.length()<=196608&&!value.contains("\n")){
-                        if(op.equals("listen")){
+                    if(("listen".equals(op)||"standby".equals(op)||"reply".equals(op)||"exchange".equals(op))&&value.length()<=196608&&!value.contains("\n")){
+                        if(op.equals("reply")){
+                            direct.reply(value);
+                            reply(id,"ok");
+                        }else if(op.equals("standby")){
+                            direct.standby(value,answer->runOnUiThread(()->reply(0,answer)));
+                            reply(id,"ok");
+                        }else if(op.equals("listen")){
                             direct.listen(value,answer->runOnUiThread(()->reply(0,answer)));
                             reply(id,"ok");
                         }else new Thread(()->{

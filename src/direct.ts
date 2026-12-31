@@ -80,10 +80,23 @@ export async function box(secret: string, link: string) {
     },
   }
 }
-export type Paired = { hosts: string[]; secret: string; side: 0 | 1 }
+export type Paired = {
+  id: string
+  name: string
+  hosts: string[]
+  secret: string
+  side: 0 | 1
+  usedAt?: number
+}
 export function validPeer(p: Paired) {
   return (
-    (p?.side === 0 || p?.side === 1) &&
+    typeof p?.id === 'string' &&
+    p.id.length > 0 &&
+    p.id.length <= 64 &&
+    typeof p.name === 'string' &&
+    p.name.trim().length > 0 &&
+    p.name.trim().length <= 40 &&
+    (p.side === 0 || p.side === 1) &&
     typeof p.secret === 'string' &&
     /^[\w-]{43}$/.test(p.secret) &&
     Array.isArray(p.hosts) &&
@@ -106,6 +119,86 @@ async function pairedBox(peer: Paired, outgoing: boolean) {
   )
   return box(encode(new Uint8Array(bytes)), context)
 }
+let standbyGeneration = 0
+export async function startStandby(
+  peers: Paired[],
+  onIncoming: (req: { peer: Paired; offer: string; token: string }) => void,
+) {
+  const gen = ++standbyGeneration
+  if (!peers.length) {
+    stopStandby()
+    return false
+  }
+  const map = new Map<string, { peer: Paired; secure: Awaited<ReturnType<typeof pairedBox>> }>()
+  for (const peer of peers.slice(0, 12)) {
+    const secure = await pairedBox(peer, false)
+    map.set(secure.token, { peer, secure })
+  }
+  if (gen !== standbyGeneration) return false
+  watchAnswer(async (msg) => {
+    if (!msg.startsWith('REQ.') || msg.length <= 51 || msg[50] !== '.') return
+    const token = msg.slice(4, 50)
+    const entry = map.get(token)
+    if (!entry) return
+    try {
+      const offer = await entry.secure.open(msg.slice(51), 'offer')
+      parseSignal(offer)
+      if (gen === standbyGeneration) onIncoming({ peer: entry.peer, offer, token })
+    } catch {
+      /* Ignore corrupt or invalid incoming request. */
+    }
+  })
+  try {
+    await window.together.wire('standby', Array.from(map.keys()).join(','))
+    return true
+  } catch {
+    if (gen === standbyGeneration) watchAnswer()
+    return false
+  }
+}
+export function stopStandby() {
+  standbyGeneration++
+  watchAnswer()
+  void window.together.wire('close', '').catch(() => {})
+}
+export async function replyIncoming(
+  token: string,
+  decision: 'NO' | { answer: string; peer: Paired },
+) {
+  if (decision === 'NO') {
+    await window.together.wire('reply', token + '.NO').catch(() => {})
+    return
+  }
+  const secure = await pairedBox(decision.peer, false)
+  const cipher = await secure.seal(decision.answer, 'answer')
+  await window.together.wire('reply', secure.token + '.ANS.' + cipher)
+}
+export async function sendRequest(peer: Paired, offerOutput: string) {
+  const offer = parseSignal(offerOutput)
+  const secure = await pairedBox(peer, true)
+  const packet = 'REQ.' + secure.token + '.' + (await secure.seal(offerOutput, 'offer'))
+  const host = await Promise.any(
+    peer.hosts.map(async (h) => {
+      const res = await window.together.wire('exchange', h + ' ' + packet)
+      if (res !== 'RING') throw Error('No ring')
+      return h
+    }),
+  ).catch(() => null)
+  if (!host) return null
+  return {
+    host,
+    async poll(): Promise<'WAIT' | 'NONE' | 'NO' | { answer: string }> {
+      const res = await window.together.wire('exchange', host + ' POLL.' + secure.token)
+      if (res === 'WAIT' || res === 'NO' || res === 'NONE') return res
+      if (res.startsWith('ANS.')) {
+        const answer = await secure.open(res.slice(4), 'answer')
+        parseSignal(answer, offer.id)
+        return { answer }
+      }
+      return 'NONE'
+    },
+  }
+}
 export async function publish(
   output: string,
   active: () => boolean,
@@ -120,6 +213,7 @@ export async function publish(
   const secure = peer ? await pairedBox(peer, true) : await box(secret, link)
   const packet = secure.token + '.' + (await secure.seal(output, 'offer'))
   if (!active()) return ''
+  standbyGeneration++
   watchAnswer(async (data) => {
     try {
       const answer = await secure.open(data, 'answer')
@@ -135,6 +229,7 @@ export async function publish(
   return peer ? '' : link
 }
 export function unpublish() {
+  standbyGeneration++
   watchAnswer()
   void window.together.wire('close', '').catch(() => {})
 }

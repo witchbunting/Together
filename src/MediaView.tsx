@@ -135,7 +135,7 @@ export function MediaView({ call }: { call: Call }) {
       >
         {watching && (
           <div className="watchSurface" data-testid="watch-surface" aria-label="B 站视频">
-            <span>正在加载 B 站视频…</span>
+            {!call.watch.sample && <span>正在加载 B 站视频…</span>}
             {call.watch.frameUrl && (
               <webview
                 title="B 站播放器"

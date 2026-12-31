@@ -113,6 +113,17 @@ test('Bilibili independent playback, pause, seek, recover drift and exit', async
         count: await A.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length),
         rect: await a.locator('webview').boundingBox(),
         visible: await a.locator('webview').isVisible(),
+        inner: await A.app.evaluate(async ({ webContents }) => {
+          const guest = webContents
+            .getAllWebContents()
+            .find(
+              (w) =>
+                w.getURL().startsWith('https://player.bilibili.com/') ||
+                w.getURL().startsWith('https://www.bilibili.com/video/'),
+            )
+          if (!guest) return null
+          return await guest.executeJavaScript('({width:innerWidth,height:innerHeight})')
+        }),
       })
       const lite = () =>
         b
@@ -122,14 +133,20 @@ test('Bilibili independent playback, pause, seek, recover drift and exit', async
       const verifyLayout = async (p: typeof a, big: boolean) => {
         const target = await p.getByTestId('watch-surface').boundingBox()
         if (!target) throw Error('no player area')
+        const fullInfo = p === a ? await full() : null
         const actual =
           p === a
-            ? (await full()).rect
+            ? fullInfo!.rect
             : await lite()?.evaluate(() => ({ width: innerWidth, height: innerHeight }))
-        console.log(p === a ? 'full' : 'lite', big ? 'expanded' : 'normal', target, actual)
+        console.log(p === a ? 'full' : 'lite', big ? 'expanded' : 'normal', target, actual, fullInfo?.inner)
         expect(actual).toBeDefined()
         expect(Math.abs(actual!.width - target.width)).toBeLessThan(3)
         expect(Math.abs(actual!.height - target.height)).toBeLessThan(3)
+        if (fullInfo) {
+          expect(fullInfo.inner).toBeTruthy()
+          expect(Math.abs(fullInfo.inner.width - target.width)).toBeLessThan(3)
+          expect(Math.abs(fullInfo.inner.height - target.height)).toBeLessThan(3)
+        }
         if (big) expect(Math.abs(target.width - (await p.evaluate(() => innerWidth)))).toBeLessThan(2)
         else
           for (const camera of ['local-camera', 'remote-camera']) {
