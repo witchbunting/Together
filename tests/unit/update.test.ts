@@ -39,7 +39,10 @@ it('requires confirmation and rejects wrong hashes and truncated or oversized do
   const run = updater(
     '0.5.0',
     dir,
-    async (url) => (url.includes('api.github') ? Response.json(data) : new Response(payload)),
+    async (url) =>
+      url.endsWith('/releases/latest/download/update.json')
+        ? Response.json(data)
+        : new Response(payload),
     async (path) => {
       started = await readFile(path, 'utf8')
     },

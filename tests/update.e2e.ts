@@ -13,7 +13,7 @@ test('manual update on Windows hosts', async () => {
         await expect(button).toBeVisible()
         if (!index) {
           mkdirSync('docs', { recursive: true })
-          await p.screenshot({ path: 'evidence/v053/home.png' })
+          await p.screenshot({ path: 'evidence/v054/home.png' })
         }
         await expect(p.getByRole('dialog')).toHaveCount(0)
         expect(
@@ -30,7 +30,7 @@ test('manual update on Windows hosts', async () => {
         await expect(dialog).toContainText('v' + version)
         await expect(dialog).not.toContainText('正在查询', { timeout: 35000 })
         console.log(index, await dialog.innerText())
-        await p.screenshot({ path: 'evidence/v053/update-' + index + '.png' })
+        await p.screenshot({ path: 'evidence/v054/update-' + index + '.png' })
         await expect(dialog).toContainText(
           process.env.TEST_RELEASE === 'live' ? '最新稳定版' : '无法获取',
         )

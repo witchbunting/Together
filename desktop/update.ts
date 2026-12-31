@@ -53,7 +53,7 @@ export function updater(
     try {
       if (command === 'check') {
         selected = undefined
-        const res = await get('https://api.github.com/repos/' + repo + '/releases/latest', {
+        const res = await get('https://github.com/' + repo + '/releases/latest/download/update.json', {
           credentials: 'omit',
           cache: 'no-store',
           signal: AbortSignal.timeout(15000),

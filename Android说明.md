@@ -1,6 +1,6 @@
 # Together · Android 与 Windows
 
-[签名 APK](https://github.com/witchbunting/Together/releases/download/v0.5.3/Together-0.5.3-android.apk)　[Windows 单文件版](https://github.com/witchbunting/Together/releases/download/v0.5.3/Together-0.5.3-x64.exe)　[网络排查](./使用说明.txt)
+[签名 APK](https://github.com/witchbunting/Together/releases/download/v0.5.4/Together-0.5.4-android.apk)　[Windows 单文件版](https://github.com/witchbunting/Together/releases/download/v0.5.4/Together-0.5.4-x64.exe)　[网络排查](./使用说明.txt)
 
 仅限非商业使用。见[许可全文](./LICENSE)。
 
@@ -52,7 +52,7 @@ $env:TEST_ANDROID='1'
 $env:FAST_LINK='1'
 npx --no-install playwright test android.e2e
 $env:USE_ZIP='1'
-$env:TOGETHER_EXE=(Resolve-Path '.\release\0.5.3\Together\Together.exe').Path
+$env:TOGETHER_EXE=(Resolve-Path '.\release\0.5.4\Together\Together.exe').Path
 Remove-Item Env:FAST_LINK
 $env:REVERSE='1'
 $env:PHONE_SHARE='1'

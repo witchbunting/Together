@@ -56,7 +56,7 @@ final class ReleaseUpdate {
     private String check(Main host)throws Exception{
         hash=null;
         ByteArrayOutputStream metadata=new ByteArrayOutputStream();
-        try(InputStream in=open("https://api.github.com/repos/"+REPO+"/releases/latest")){
+        try(InputStream in=open("https://github.com/"+REPO+"/releases/latest/download/update.json")){
             byte[] buf=new byte[8192];
             for(int n;(n=in.read(buf))!=-1;){
                 if(metadata.size()+n>1024*1024)throw new IOException();

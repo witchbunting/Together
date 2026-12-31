@@ -40,11 +40,14 @@ sealed class ReleaseUpdate {
         }finally{busy=false;}
     }
     string Fetch(string command){
+        // The standalone .NET Framework compiler may target legacy TLS defaults.
+        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
         using(var client=new Client()){
+            client.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
             client.Headers["User-Agent"]="Together-Windows";
             if(command=="check"){
                 selected=null;
-                var data=client.DownloadString("https://api.github.com/repos/"+Repo+"/releases/latest");
+                var data=client.DownloadString("https://github.com/"+Repo+"/releases/latest/download/update.json");
                 var release=new JavaScriptSerializer().Deserialize<Release>(data);
                 if(release.draft||release.prerelease||!Regex.IsMatch(release.tag_name,@"^v(0|[1-9]\d{0,4})(\.(0|[1-9]\d{0,4})){2}\z"))throw new InvalidDataException();
                 next=release.tag_name.Substring(1);

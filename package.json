@@ -1,7 +1,7 @@
 {
   "name": "together",
   "productName": "Together",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "repository": "github:witchbunting/Together",
@@ -16,6 +16,7 @@
     "test:window": "node scripts/picker.cjs && set LITE_TEST_CAPTURE=--force-renderer-accessibility&& playwright test window.e2e --output=test-results-window",
     "test:lite-soak": "set LITE_SOAK=1800&& playwright test lite.e2e -g endurance --output=test-results-endurance",
     "test:soak": "npm run build && set TOGETHER_SOAK=1&& playwright test soak --output=soak-results",
+    "manifest": "node scripts/manifest.cjs",
     "verify": "node scripts/verify.cjs",
     "build": "tsc -p desktop && tsc --noEmit && vite build",
     "android": "tsc --noEmit && vite build --config android/vite.config.ts && node scripts/android.cjs",

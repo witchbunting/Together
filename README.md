@@ -4,12 +4,12 @@
 
 可免费学习、修改及分享，保留版权与许可声明并注明改动。禁止售卖、付费服务、广告变现和集成到商业产品。第三方组件按其原许可使用。
 
-Windows x64 和 Android 双人视频陪伴应用，版本 0.5.3。共享一套 React / TypeScript 界面和 WebRTC 核心。
+Windows x64 和 Android 双人视频陪伴应用，版本 0.5.4。共享一套 React / TypeScript 界面和 WebRTC 核心。
 
-- [Windows 完整版安装包](https://github.com/witchbunting/Together/releases/download/v0.5.3/Together-0.5.3-Setup-x64.exe) 安装到当前用户的本地应用目录，带桌面、开始菜单快捷方式和卸载入口。
-- [Android 安装包](https://github.com/witchbunting/Together/releases/download/v0.5.3/Together-0.5.3-android.apk) 支持 Android 10 及以上，需要可用的系统 WebView。[安卓使用及构建说明](./Android说明.md)
-- [单文件轻量版](https://github.com/witchbunting/Together/releases/download/v0.5.3/Together-0.5.3-x64.exe) 内嵌网页、宿主和加载器，复用系统 .NET Framework 和 Microsoft Edge WebView2 运行时。程序在 %LOCALAPPDATA%\\Together\\Lite 下释放带校验的原生加载器并创建运行时配置。单文件指分发方式。系统运行时占用另计。
-- [自带运行环境版](https://github.com/witchbunting/Together/releases/download/v0.5.3/Together-0.5.3-win-x64.zip) 包含 Electron 44.3.0。完整解压后启动 Together.exe。
+- [Windows 完整版安装包](https://github.com/witchbunting/Together/releases/download/v0.5.4/Together-0.5.4-Setup-x64.exe) 安装到当前用户的本地应用目录，带桌面、开始菜单快捷方式和卸载入口。
+- [Android 安装包](https://github.com/witchbunting/Together/releases/download/v0.5.4/Together-0.5.4-android.apk) 支持 Android 10 及以上，需要可用的系统 WebView。[安卓使用及构建说明](./Android说明.md)
+- [单文件轻量版](https://github.com/witchbunting/Together/releases/download/v0.5.4/Together-0.5.4-x64.exe) 内嵌网页、宿主和加载器，复用系统 .NET Framework 和 Microsoft Edge WebView2 运行时。程序在 %LOCALAPPDATA%\\Together\\Lite 下释放带校验的原生加载器并创建运行时配置。单文件指分发方式。系统运行时占用另计。
+- [自带运行环境版](https://github.com/witchbunting/Together/releases/download/v0.5.4/Together-0.5.4-win-x64.zip) 包含 Electron 44.3.0。完整解压后启动 Together.exe。
 - [使用说明与网络排查](./使用说明.txt)
 
 ![Together 主界面](./docs/home.png)
@@ -19,13 +19,13 @@ Windows x64 和 Android 双人视频陪伴应用，版本 0.5.3。共享一套 R
 在未连接的首页点击「检查更新」，选择「下载并更新」。只有主动点击时才查询 GitHub Releases。程序按版本号选择稳定版，核对文件大小和 SHA-256 后才启动更新。
 Windows 完整版和免安装版会打开安装向导，安装到当前用户目录。要保持免安装方式，请手动下载最新 ZIP 并解压到新目录。轻量版将新版 EXE 保存在原文件旁并启动，请使用新文件或调整快捷方式。安卓端会打开系统安装确认界面，必要时在下载目录打开 APK。自行编译的 APK 需要原签名才能覆盖安装。
 
-0.5.2 及以前的版本请先从发布页手动升级。更新检查不发送通话信息。通话不依赖 GitHub。自行维护分支时，请同步修改 desktop/update.ts、windows/Update.cs 与 android/ReleaseUpdate.java 中的发布地址和签名配置。
+0.5.2 及以前的版本请先从发布页手动升级。0.5.3 的版本检查若遇到 GitHub 匿名接口限流，也请手动升级。0.5.4 起使用最新正式版的 update.json 直链。更新检查不发送通话信息。通话不依赖 GitHub。自行维护分支时，请同步修改 desktop/update.ts、windows/Update.cs 与 android/ReleaseUpdate.java 中的发布地址和签名配置。
 
 ## 使用
 
 电脑可以运行安装版、单文件版或解压版。手机安装同一版号的 APK。首次启动不采集摄像头、麦克风或屏幕。无需注册，无遥测，通话无需外部服务器。只有双方主动使用一起看时才会加载 B 站内容。应用不替双方发送邀请。
 
-1. 双方使用 0.5.3。建议有可达公网地址的一方点「创建链接」并复制，私下发给另一方。链接包含地址和随机密钥，持有者可尝试加入，勿公开或粘贴到网页。
+1. 双方使用 0.5.4。建议有可达公网地址的一方点「创建链接」并复制，私下发给另一方。链接包含地址和随机密钥，持有者可尝试加入，勿公开或粘贴到网页。
 2. 另一方只需在 Together 粘贴一次并点「加入通话」。双方保持窗口打开。若无法取得邀请，可换另一端创建，或改用「创建邀请」手动交换完整 JSON。
 3. 摄像头不可用时，先在首页点「摄像头自检」，选择设备并确认有实时画面。关闭自检会释放设备。通话中可在设置切换摄像头，选择保存在本机。自动模式通过名称识别常见虚拟设备，优先使用其余摄像头。切换时先检测新视频首帧，失败时保留原视频。
 4. 任一方点「共享屏幕」，Windows 可选择应用窗口或整个屏幕。窗口默认关闭声音，完整版可以另外分享系统声音，包括其他应用。轻量版请在系统对话框中选同一类型，整屏可勾选声音。停止共享后对方可以接手。
@@ -112,7 +112,7 @@ npm run test:lite-screen
 Remove-Item Env:LITE_TIMING
 npm run test:lite-soak
 npm run test:soak
-$env:TOGETHER_EXE = (Resolve-Path '.\release\0.5.3\Together\Together.exe').Path
+$env:TOGETHER_EXE = (Resolve-Path '.\release\0.5.4\Together\Together.exe').Path
 $env:VIRTUAL_AV_SECONDS = '900'
 npx --no-install playwright test media
 Remove-Item Env:VIRTUAL_AV_SECONDS
@@ -123,3 +123,9 @@ Remove-Item Env:TOGETHER_EXE
 ```
 
 先构建轻量版，退出已手动运行的测试实例。test:lite-screen 额外控制轻量版原生选择框，仅适用于中文 Windows 单显示器测试环境。测试进程使用独立临时配置和仅供测试的本机调试端口。TOGETHER_EXE 指向已解压的 Electron 可执行文件。30 分钟测试用 Canvas 和 Web Audio 生成媒体，隔离采集设备热拔插。时差探针的 1 模式使用受控测试页面作为视频源，同时采集真实 Windows 系统回放。改用 desktop 会要求测试色块在唯一显示器的整屏捕获中可见。两种探针均读取远端解码结果，不测量扬声器、显示器或麦克风的物理延迟。
+## 发布稳定版
+
+1. 使用相同的三段数字版本号更新 package.json、锁文件、Windows 程序集、Android 清单和下载链接。Android 还要递增 versionCode，并保留原来的签名。
+2. 依次运行 `npm run dist`、`npm run android`、`npm run manifest`，后者读取四个正式包并逐个比对 SHA-256。
+3. 在 GitHub Releases 建立草稿，标签使用 `v主版本.次版本.修订号`。上传四个程序包和 release/版本号 下的 update.json、SHA256SUMS.txt。请勿上传私钥、依赖目录或用户配置。
+4. 核对上传后的摘要，将完整的草稿发布为最新稳定版。使用 PowerShell 设置 `$env:TEST_RELEASE='live'` 后运行 `npx --no-install playwright test update.e2e` 检查正式更新入口。

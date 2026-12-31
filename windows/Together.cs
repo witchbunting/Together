@@ -11,7 +11,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyProduct("Together")]
 [assembly: AssemblyTitle("Together")]
-[assembly: AssemblyVersion("0.5.3.0")]
+[assembly: AssemblyVersion("0.5.4.0")]
 
 static class Program {
     internal static readonly Assembly Self = Assembly.GetExecutingAssembly();
