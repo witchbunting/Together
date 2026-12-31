@@ -42,13 +42,27 @@ public final class Main extends Activity {
         root.removeView(movie);
         movie.stopLoading();movie.destroy();movie=null;
     }
+    final BiliAccount account=new BiliAccount(this);
+    boolean isAllowedVideo(Uri u,String target,boolean signed){
+        if(!signed)return target.equals(u.toString());
+        if(!"https".equals(u.getScheme())||(u.getPort()!=-1&&u.getPort()!=443))return false;
+        if(!"www.bilibili.com".equals(u.getHost()))return false;
+        String actualPath=u.getPath();
+        String targetPath=Uri.parse(target).getPath();
+        if(actualPath==null||targetPath==null)return false;
+        return actualPath.replaceAll("/$","").equals(targetPath.replaceAll("/$",""));
+    }
     void player(int id,String command)throws IOException{
-        if(command.length()>100){reply(id,"error");return;}
+        if(command.length()>(command.startsWith("import-auth:")?3072:100)){reply(id,"error");return;}
+        if(command.equals("account")||command.equals("login")||command.equals("logout")||command.equals("export-auth")||command.startsWith("import-auth:")){account.run(id,command);return;}
         if(command.equals("close")){closeMovie();reply(id,"ok");return;}
         if(command.matches("open:BV[A-Za-z0-9]{10}:[1-9][0-9]{0,3}:[0-9]{1,6}")){
             closeMovie();
             String[] p=command.split(":");
-            String url="https://www.bilibili.com/blackboard/webplayer/mbplayer.html?bvid="+p[1]+"&p="+p[2]+"&t="+p[3]+"&autoplay=1&muted=0&danmaku=0";
+            boolean signed=account.isSigned();
+            String url=signed
+                ? "https://www.bilibili.com/video/"+p[1]+"/?p="+p[2]+"&t="+p[3]
+                : "https://www.bilibili.com/blackboard/webplayer/mbplayer.html?bvid="+p[1]+"&p="+p[2]+"&t="+p[3]+"&autoplay=1&muted=0&danmaku=0";
             try(InputStream file=getAssets().open("control.js");ByteArrayOutputStream out=new ByteArrayOutputStream()){
                 byte[] block=new byte[2048];
                 for(int n;(n=file.read(block))!=-1;)out.write(block,0,n);
@@ -60,11 +74,14 @@ public final class Main extends Activity {
             prefs.setJavaScriptEnabled(true);prefs.setDomStorageEnabled(true);
             prefs.setMediaPlaybackRequiresUserGesture(false);
             prefs.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+            if(signed)prefs.setUserAgentString("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
             movie.setWebViewClient(new WebViewClient(){
-                @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return true;}
+                @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){
+                    return r.isForMainFrame()?!isAllowedVideo(r.getUrl(),url,signed):true;
+                }
                 @Override public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){
                     Uri u=r.getUrl();
-                    if(!"https".equals(u.getScheme())||"together.invalid".equals(u.getHost())||(r.isForMainFrame()&&!url.equals(u.toString())))return new WebResourceResponse("text/plain","UTF-8",null);
+                    if(!"https".equals(u.getScheme())||"together.invalid".equals(u.getHost())||(r.isForMainFrame()&&!isAllowedVideo(u,url,signed)))return new WebResourceResponse("text/plain","UTF-8",null);
                     return null;
                 }
             });
@@ -263,7 +280,7 @@ public final class Main extends Activity {
     }
     boolean wantAudio;
     @Override protected void onDestroy(){
-        alive=false;closeMovie();direct.close();stopService(new Intent(this,Projection.class));
+        alive=false;account.close();closeMovie();direct.close();stopService(new Intent(this,Projection.class));
         view.removeJavascriptInterface("Phone");view.destroy();super.onDestroy();
     }
 }

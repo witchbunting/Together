@@ -1,5 +1,8 @@
+import { BiliAccount } from './BiliAccount'
 import { Update } from './Update'
 import { CameraCheck } from './CameraCheck'
+import { QrCode } from './QrCode'
+import { QrScanner } from './QrScanner'
 import { isDirect } from './direct'
 import { useCallback } from 'react'
 import { useReducer, useEffect, useState } from 'react'
@@ -11,6 +14,7 @@ import {
   HeartHandshake,
   LockKeyhole,
   PhoneOff,
+  QrCode as QrCodeIcon,
   Video,
   X,
   ArrowRight,
@@ -45,6 +49,8 @@ export function App() {
   const [call] = useState(() => new Call(render))
   const [checking, check] = useState(false)
   const closeCheck = useCallback(() => check(false), [])
+  const [scanning, setScanning] = useState(false)
+  const closeScan = useCallback(() => setScanning(false), [])
   const [input, change] = useState('')
   const [forget, confirmForget] = useState(false)
   const [copied, copy] = useState(false)
@@ -65,6 +71,7 @@ export function App() {
   const label = call.fast ? '链接' : call.role === 'offer' ? '邀请' : '应答'
   const send = call.output && (
     <div className="signal">
+      <QrCode value={call.output} label={label} />
       <textarea
         spellCheck={false}
         aria-label="本端信息"
@@ -128,6 +135,10 @@ export function App() {
         >
           {idle ? (isDirect(input) || !input.trim() ? '加入通话' : '生成应答') : '应用应答'}
           <ArrowRight />
+        </button>
+        <button type="button" onClick={() => setScanning(true)}>
+          <QrCodeIcon />
+          {idle ? '扫码加入' : '扫码接收应答'}
         </button>
         <label className="file">
           <FileUp />
@@ -245,6 +256,7 @@ export function App() {
           {status}
           {idle ? (
             <div className="homeTools">
+              <BiliAccount watch={call.watch} />
               <Update />
               <button className="quiet" onClick={() => check(true)}>
                 <Video />
@@ -261,6 +273,17 @@ export function App() {
               initial={call.cameraId}
               close={closeCheck}
               choose={(id, label) => call.selectCamera(id, label)}
+            />
+          )}
+          {scanning && (
+            <QrScanner
+              title={idle ? '扫码加入或接收邀请' : '扫码接收应答'}
+              close={closeScan}
+              onDecoded={(text) => {
+                setScanning(false)
+                void submit(text)
+              }}
+              initialCameraId={call.cameraId}
             />
           )}
           <h2>

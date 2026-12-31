@@ -31,7 +31,10 @@ const notices = [
   'LICENSE',
   '.sdk/LICENSE.txt',
   '.sdk/NOTICE.txt',
-  ...['react', 'react-dom', 'scheduler', 'lucide-react'].map((d) => 'node_modules/' + d + '/LICENSE'),
+  ...['react', 'react-dom', 'scheduler', 'lucide-react', 'jsqr'].map(
+    (d) => 'node_modules/' + d + '/LICENSE',
+  ),
+  'node_modules/qrcode/license',
 ]
 fs.writeFileSync(
   '.sdk/Notices.txt',
@@ -62,6 +65,7 @@ args.push(
   path.resolve('windows/Together.cs'),
   path.resolve('windows/Direct.cs'),
   path.resolve('windows/Update.cs'),
+  path.resolve('windows/BiliAccount.cs'),
 )
 execFileSync(path.join(process.env.WINDIR, 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'), args, {
   stdio: 'inherit',

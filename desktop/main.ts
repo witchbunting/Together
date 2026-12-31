@@ -28,6 +28,7 @@ app.whenReady().then(async () => {
     webPreferences: {
       preload: join(__dirname, 'preload.js'),
       sandbox: true,
+      webviewTag: true,
       contextIsolation: true,
       nodeIntegration: false,
       backgroundThrottling: false,
@@ -62,7 +63,7 @@ app.whenReady().then(async () => {
     return player.handle(cmd)
   })
   wc.on('will-frame-navigate', (e) => {
-    if (!e.isMainFrame && e.url !== player.target) e.preventDefault()
+    if (!e.isMainFrame) e.preventDefault()
   })
   wc.on('before-input-event', (_event, input) => {
     if (player.target && input.type === 'keyDown' && input.key === 'Escape') wc.send('watch-escape')

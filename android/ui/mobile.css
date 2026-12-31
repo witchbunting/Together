@@ -203,4 +203,15 @@
   .watchBar .actions button:last-child {
     flex: none;
   }
+  .qrCanvas {
+    width: min(220px, 64vw);
+  }
+  .signal .actions {
+    gap: 8px;
+  }
+  .signal .actions > * {
+    flex: 1 1 auto;
+    padding: 0 10px;
+    font-size: 14px;
+  }
 }

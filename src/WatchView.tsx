@@ -1,3 +1,4 @@
+import { BiliAccount } from './BiliAccount'
 import { useState } from 'react'
 import { Clapperboard, Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, X } from 'lucide-react'
 import { stamp } from './watch'
@@ -61,6 +62,7 @@ export function WatchButton({ call }: { call: Call }) {
               双方各自从 B 站加载，按发起人的播放器同步进度。仅分享视频编号、分 P
               和播放状态。使用移动网络会消耗流量。
             </p>
+            <BiliAccount watch={w} />
             {error && <p className="stall">{error}</p>}
             <button
               className="primary"
@@ -110,6 +112,7 @@ export function WatchBar({
       <span data-testid="position">
         {stamp(w.sample?.[0] || 0)} / {stamp(w.sample?.[4] || 0)}
       </span>
+      <BiliAccount watch={w} />
       <div className="actions">
         <button title="后退 10 秒" disabled={!w.sample} onClick={() => w.control('back')}>
           <SkipBack />

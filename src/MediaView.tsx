@@ -137,11 +137,10 @@ export function MediaView({ call }: { call: Call }) {
           <div className="watchSurface" data-testid="watch-surface" aria-label="B 站视频">
             <span>正在加载 B 站视频…</span>
             {call.watch.frameUrl && (
-              <iframe
+              <webview
                 title="B 站播放器"
-                sandbox="allow-scripts allow-same-origin"
-                allow="autoplay; camera 'none'; microphone 'none'; display-capture 'none'; fullscreen 'none'"
-                referrerPolicy="no-referrer"
+                partition="persist:together-bilibili"
+                key={call.watch.reloadKey}
                 src={call.watch.frameUrl}
               />
             )}

@@ -55,11 +55,44 @@ function sync(s: Sample, delay = 0) {
     (s[2] && !s[3] ? 1 : 0)
   )
 }
+const authKeys = new Set(['SESSDATA', 'DedeUserID', 'DedeUserID__ckMd5', 'bili_jct', 'buvid3'])
+const cookieVal = /^[\x21-\x3a\x3c-\x7e]{1,512}$/
+const shareKey = 'together.bili.share'
+function loadShare() {
+  try {
+    return localStorage.getItem(shareKey) !== '0'
+  } catch {
+    return true
+  }
+}
+export function validateAuthJson(raw: string): string | null {
+  if (!raw || raw.length > 3000) return null
+  try {
+    const data = JSON.parse(raw)
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return null
+    const clean: Record<string, string> = {}
+    for (const [k, v] of Object.entries(data)) {
+      if (!authKeys.has(k) || typeof v !== 'string' || !cookieVal.test(v)) return null
+      clean[k] = v
+    }
+    if (!clean.SESSDATA) return null
+    return JSON.stringify(clean)
+  } catch {
+    return null
+  }
+}
 export class Watch {
   phase: 'off' | 'sent' | 'asked' | 'active' = 'off'
   lead = false
   video = ''
   sample?: Sample
+  localAccount: 'unknown' | 'guest' | 'signed' = 'unknown'
+  peerAccount: 'unknown' | 'guest' | 'signed' = 'unknown'
+  syncedFromPeer = false
+  declinedSync = false
+  shareAccount = loadShare()
+  private manualSyncRequested = false
+  private autoPushed = false
   private target?: Sample
   private at = 0
   private id = ''
@@ -70,10 +103,116 @@ export class Watch {
   private waiting = true
   private received = 0
   frameUrl = ''
+  reloadKey = 0
+  resolution = ''
+  private resume?: Sample
   private rect = ''
   private generation = 0
   private action = ''
   constructor(private call: Call) {}
+  setShareAccount(on: boolean) {
+    this.shareAccount = on
+    try {
+      localStorage.setItem(shareKey, on ? '1' : '0')
+    } catch {}
+    this.call.update()
+    if (on && this.call.peerReady && this.localAccount === 'signed' && this.peerAccount === 'guest')
+      void this.pushAuth(true)
+  }
+  resetPeer() {
+    this.peerAccount = 'unknown'
+    this.declinedSync = false
+    this.syncedFromPeer = false
+    this.manualSyncRequested = false
+    this.autoPushed = false
+  }
+  private sendAuth(payload: string) {
+    this.call.send('bili:' + payload)
+  }
+  async refreshAccount() {
+    try {
+      const res = await window.together.player('account')
+      if (res === 'signed' || res === 'guest') this.localAccount = res
+    } catch {
+      return
+    }
+    if (this.call.peerReady && (this.localAccount === 'signed' || this.localAccount === 'guest')) {
+      this.sendAuth('state:' + this.localAccount)
+      if (this.localAccount === 'signed' && this.peerAccount === 'guest' && this.shareAccount)
+        void this.pushAuth()
+    }
+    this.call.update()
+  }
+  async onPeerReady() {
+    await this.refreshAccount()
+  }
+  onLocalAccountChange(state: 'signed' | 'guest', fromLogout = false) {
+    this.localAccount = state
+    if (fromLogout) {
+      this.declinedSync = true
+      this.syncedFromPeer = false
+      this.manualSyncRequested = false
+    } else if (state === 'signed') {
+      this.declinedSync = false
+      this.syncedFromPeer = false
+      this.manualSyncRequested = false
+    }
+    if (this.call.peerReady) {
+      this.sendAuth('state:' + state)
+      if (state === 'signed' && this.peerAccount === 'guest' && this.shareAccount)
+        void this.pushAuth(true)
+    }
+    this.call.update()
+  }
+  async pushAuth(force = false) {
+    if (!this.call.peerReady || !this.shareAccount || this.localAccount !== 'signed') return
+    if (!force && this.autoPushed) return
+    const raw = await window.together.player('export-auth').catch(() => '')
+    const clean = validateAuthJson(raw)
+    if (!clean) return
+    this.autoPushed = true
+    this.sendAuth('auth:' + clean)
+  }
+  requestPeerAuth() {
+    if (!this.call.peerReady) return
+    this.declinedSync = false
+    this.manualSyncRequested = true
+    this.sendAuth('need')
+  }
+  async receiveAuth(msg: string) {
+    const body = msg.slice(5)
+    if (body === 'state:signed' || body === 'state:guest') {
+      const next = body === 'state:signed' ? 'signed' : 'guest'
+      if (this.peerAccount === 'signed' && next === 'guest') this.autoPushed = false
+      this.peerAccount = next
+      if (next === 'guest' && this.localAccount === 'signed' && this.shareAccount)
+        void this.pushAuth()
+      this.call.update()
+      return
+    }
+    if (body === 'need') {
+      if (this.localAccount === 'signed' && this.shareAccount) void this.pushAuth(true)
+      return
+    }
+    if (!body.startsWith('auth:')) return
+    const clean = validateAuthJson(body.slice(5))
+    if (!clean) return
+    if (this.declinedSync && !this.manualSyncRequested) return
+    if (this.localAccount === 'unknown') {
+      const current = await window.together.player('account').catch(() => 'error')
+      if (current === 'signed' || current === 'guest') this.localAccount = current
+    }
+    if (this.localAccount !== 'guest') return
+    const result = await window.together.player('import-auth:' + clean).catch(() => 'error')
+    if (result === 'signed') {
+      this.localAccount = 'signed'
+      this.syncedFromPeer = true
+      this.manualSyncRequested = false
+      if (this.call.peerReady) this.sendAuth('state:signed')
+      this.call.update()
+      if (this.phase === 'active') this.refresh()
+    }
+  }
   private send(op: string, value?: unknown) {
     this.call.send('tv:' + JSON.stringify([this.id, op, value]))
   }
@@ -149,7 +288,22 @@ export class Watch {
     if (this.lead) this.action = cmd
     else this.send('action', cmd)
   }
-  private async open() {
+  refresh() {
+    if (this.phase !== 'active') return
+    clearTimeout(this.timer)
+    const prev = this.sample
+    if (this.lead && prev) {
+      this.resume = prev
+      this.send('state', [prev[0], prev[1], false, true, prev[4]])
+    }
+    this.sample = undefined
+    this.resolution = ''
+    this.reloadKey++
+    this.frameUrl = ''
+    const video = prev ? this.video.replace(/:\d+$/, ':' + Math.floor(prev[0])) : this.video
+    void this.open(video)
+  }
+  private async open(video = this.video) {
     clearTimeout(this.expires)
     const version = ++this.generation
     this.phase = 'active'
@@ -157,11 +311,12 @@ export class Watch {
     this.call.update()
     this.expires = window.setTimeout(() => this.stop('播放器启动超时，请重试。'), 30000)
     try {
-      const result = await window.together.player('open:' + this.video)
+      const result = await window.together.player('open:' + video)
       if (this.generation !== version) return
       if (
         !window.together.systemPicker &&
-        result.startsWith('https://player.bilibili.com/player.html?')
+        (result.startsWith('https://player.bilibili.com/player.html?') ||
+          result.startsWith('https://www.bilibili.com/video/'))
       ) {
         this.frameUrl = result
         this.call.update()
@@ -184,7 +339,7 @@ export class Watch {
       r.bottom > innerHeight + 0.5 ||
       !r.width ||
       !r.height ||
-      document.querySelector('.shade')
+      document.querySelector('.shade,.accountBox[open]')
         ? '0,0,0,0'
         : [
             r.left,
@@ -247,6 +402,23 @@ export class Watch {
     try {
       data = JSON.parse(raw)
     } catch {}
+    if (Array.isArray(data) && data.length === 7) {
+      const [width, height] = data.slice(5)
+      if ([width, height].every((v) => Number.isInteger(v) && v > 0 && v <= 16384))
+        this.resolution = width + '×' + height
+      data = data.slice(0, 5)
+    }
+    if (valid(data) && this.resume) {
+      const snapshot = this.resume
+      this.resume = undefined
+      const value = await window.together.player(sync(snapshot, 0)).catch(() => 'null')
+      if (version !== this.generation) return
+      try {
+        data = JSON.parse(value)?.slice(0, 5)
+      } catch {
+        data = null
+      }
+    }
     if (valid(data)) {
       if (this.target && !this.target[3] && !data[3] && Math.abs(data[4] - this.target[4]) > 2)
         return this.stop('两端视频时长不同，请检查分 P 或播放权限。')
@@ -271,7 +443,8 @@ export class Watch {
     this.phase = 'off'
     this.id = ''
     this.video = ''
-    this.sample = this.target = undefined
+    this.resolution = ''
+    this.sample = this.target = this.resume = undefined
     this.hold = false
     this.waiting = true
     this.frameUrl = this.action = this.rect = ''

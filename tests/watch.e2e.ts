@@ -60,7 +60,7 @@ test('Bilibili independent playback, pause, seek, recover drift and exit', async
       await a
         .getByLabel('视频链接')
         .fill('https://www.bilibili.com/video/BV1CAxaeHEeH/?p=7&t=85&share_source=none')
-      await a.getByRole('dialog').screenshot({ path: 'evidence/v052/invite.png' })
+      await a.getByRole('dialog').screenshot({ path: 'evidence/v055/invite.png' })
       await click(a, '邀请一起看')
       await expect(b.getByRole('dialog')).toContainText('第 7 P')
       expect(await state(b)).toBeNull()
@@ -71,6 +71,19 @@ test('Bilibili independent playback, pause, seek, recover drift and exit', async
       await a.waitForTimeout(2000)
       if (await a.getByRole('button', { name: '同步播放' }).isVisible()) await click(a, '同步播放')
       const playing = await aligned(true)
+      for (const p of [a, b])
+        await expect(p.getByRole('button', { name: 'B 站账号' })).toHaveText(/\d+×\d+/)
+      expect(
+        await A.app.evaluate(({ webContents, session }) =>
+          webContents
+            .getAllWebContents()
+            .some(
+              (w) =>
+                w.getURL().startsWith('https://player.bilibili.com/') &&
+                w.session === session.fromPartition('persist:together-bilibili'),
+            ),
+        ),
+      ).toBeTruthy()
       await click(b, '同步暂停')
       const paused = await aligned(false)
       await a.getByTitle('快进 10 秒').click()
@@ -98,8 +111,8 @@ test('Bilibili independent playback, pause, seek, recover drift and exit', async
       await check(b, [0, 1])
       const full = async () => ({
         count: await A.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length),
-        rect: await a.locator('iframe').boundingBox(),
-        visible: await a.locator('iframe').isVisible(),
+        rect: await a.locator('webview').boundingBox(),
+        visible: await a.locator('webview').isVisible(),
       })
       const lite = () =>
         b
@@ -132,7 +145,7 @@ test('Bilibili independent playback, pause, seek, recover drift and exit', async
         await verifyLayout(p, true)
         await verifyFloat(p)
         if (p === a) {
-          await a.screenshot({ path: 'evidence/v052/floating.png' })
+          await a.screenshot({ path: 'evidence/v055/floating.png' })
           await click(b, '关闭摄像头')
           await expect(a.locator('.floatingCamera')).toHaveCount(0)
           await click(b, '开启摄像头')
@@ -153,7 +166,7 @@ test('Bilibili independent playback, pause, seek, recover drift and exit', async
               ?.thumbnail.toPNG()
               .toString('base64')
           }, handle)
-          if (capture) writeFileSync('evidence/v052/lite-floating.png', Buffer.from(capture, 'base64'))
+          if (capture) writeFileSync('evidence/v055/lite-floating.png', Buffer.from(capture, 'base64'))
         }
         await click(p, '返回通话')
         await click(p, '设置')
@@ -183,9 +196,9 @@ test('Bilibili independent playback, pause, seek, recover drift and exit', async
           ?.thumbnail.toPNG()
           .toString('base64')
       })
-      if (frame) writeFileSync('evidence/v052/watching.png', Buffer.from(frame, 'base64'))
+      if (frame) writeFileSync('evidence/v055/watching.png', Buffer.from(frame, 'base64'))
       writeFileSync(
-        'evidence/v052/watch.json',
+        'evidence/v055/watch.json',
         JSON.stringify({ playing, paused, seek, corrected, resumed, rx }, null, 2),
       )
       await click(b, '结束一起看')
@@ -195,7 +208,7 @@ test('Bilibili independent playback, pause, seek, recover drift and exit', async
       }
       await check(a, [0])
       await check(b, [0, 1])
-      await expect(a.locator('iframe')).toHaveCount(0)
+      await expect(a.locator('webview')).toHaveCount(0)
       await click(a, '挂断')
     } finally {
       await B.close()

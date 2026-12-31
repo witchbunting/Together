@@ -44,19 +44,32 @@ test('Android official player readiness', async () => {
   )!.webSocketDebuggerUrl
   const cmd = (c: string) => evaluate(app, 'window.together.player(' + JSON.stringify(c) + ')')
   try {
+    if(process.env.TEST_BILI_LOGIN){
+      expect(await cmd('account')).toBe('guest')
+      const result=cmd('login')
+      try{
+        await expect.poll(async()=>{
+          const entry=(await pages()).find(p=>p.url.startsWith('https://passport.bilibili.com/'))
+          if(!entry)return false
+          return await evaluate(entry.webSocketDebuggerUrl,"document.body?.innerText.includes('登录')&&typeof window.Phone==='undefined'&&typeof window.together==='undefined'")
+        },{timeout:23000}).toBe(true)
+        console.log('Official login UI loaded without phone bridge')
+      }finally{
+        adb('shell','input','keyevent','KEYCODE_BACK')
+        console.log('Login cancelled',await result)
+      }
+      expect(await cmd('logout')).toBe('guest')
+    }
     console.log(await cmd('open:BV1CAxaeHEeH:7:85'))
     await cmd('rect:5,180,700,420')
     for (let n = 0; n < 8; n++) {
       await new Promise((r) => setTimeout(r, 2600))
-      const target = (await pages()).find((p) => p.webSocketDebuggerUrl !== app)
-      console.log('read', await cmd('read'))
-      if (target)
-        console.log(
-          await evaluate(
-            target.webSocketDebuggerUrl,
-            '[location.hostname,document.title,document.body?.innerText.slice(-190),document.querySelectorAll("video").length,document.querySelector("video")?.error?.code,performance.getEntriesByType("resource").map(r=>new URL(r.name).hostname).slice(0,15),document.readyState,Array.from(document.scripts).map(s=>s.src?new URL(s.src).hostname:"inline").slice(-5), document.createElement("video").canPlayType("video/mp4")]',
-          ),
-        )
+      const raw=await cmd('read')
+      if(typeof raw==='string'&&raw.startsWith('[')){
+        const state=JSON.parse(raw)
+        console.log('decoded',state[5],state[6])
+        if(state[6]>0)break
+      }
     }
     expect(await cmd('read')).toMatch(/^\[/)
   } finally {

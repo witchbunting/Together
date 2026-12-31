@@ -28,9 +28,10 @@ fs.writeFileSync(
   path.join(app, 'package.json'),
   JSON.stringify({ name: manifest.name, productName, version, main, private: true }),
 )
-const notices = ['react', 'react-dom', 'scheduler', 'lucide-react'].map(
-  (dep) => dep + '\n' + fs.readFileSync(path.join('node_modules', dep, 'LICENSE'), 'utf8'),
-)
+const notices = [
+  ...['react', 'react-dom', 'scheduler', 'lucide-react', 'jsqr'].map((d) => [d, 'LICENSE']),
+  ['qrcode', 'license'],
+].map(([d, f]) => d + '\n' + fs.readFileSync(path.join('node_modules', d, f), 'utf8'))
 fs.writeFileSync(path.join(base, 'THIRD-PARTY-NOTICES.txt'), notices.join('\n\n'))
 fs.copyFileSync('LICENSE', path.join(base, 'LICENSE-Together.txt'))
 fs.copyFileSync('windows/Together.ico', path.join(base, 'Together.ico'))

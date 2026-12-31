@@ -79,15 +79,19 @@ export class Call {
         if (this.pc === pc) this.close('对方已离开或连接中断。')
       }
       dc.onmessage = (e) => {
-        if (this.pc !== pc || typeof e.data !== 'string' || e.data.length > 512) return
+        if (this.pc !== pc || typeof e.data !== 'string') return
+        if (e.data.length > (e.data.startsWith('bili:') ? 4096 : 512)) return
         if (e.data === 'bye') this.close('对方已挂断。')
         else if (e.data === 'hello') this.send('ready')
         else if (e.data === 'ready') {
+          const first = !this.peerReady
           this.peerReady = true
           if (this.phase === 'online') clearTimeout(this.timer)
+          if (first) void this.watch.onPeerReady()
           this.update()
         } else if (e.data.startsWith('pair:')) this.pair.receive(e.data)
         else if (e.data.startsWith('tv:')) this.watch.receive(e.data)
+        else if (e.data.startsWith('bili:')) void this.watch.receiveAuth(e.data)
         else this.media.receive(e.data)
       }
     }
@@ -293,6 +297,7 @@ export class Call {
     this.fast = false
     this.reconnecting = false
     this.watch.stop('', false)
+    this.watch.resetPeer()
     this.pair.close()
     if (pc) this.diagnostics?.stop()
     this.cancelGathering?.()

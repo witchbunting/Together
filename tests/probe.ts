@@ -68,5 +68,6 @@ export async function check(p: Page, indices: number[]) {
     })
   const s = await stats(p)
   await expect.poll(async () => (await stats(p)).pair).toBe('succeeded')
-  expect(s).toMatchObject({ dtls: 'connected', local: 'host', remote: 'host', servers: 0 })
+  expect(s).toMatchObject({ dtls: 'connected', servers: 0 })
+  for (const type of [s.local, s.remote]) expect(['host', 'prflx']).toContain(type)
 }

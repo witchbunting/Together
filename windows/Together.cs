@@ -11,7 +11,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyProduct("Together")]
 [assembly: AssemblyTitle("Together")]
-[assembly: AssemblyVersion("0.5.4.0")]
+[assembly: AssemblyVersion("0.5.5.0")]
 
 static class Program {
     internal static readonly Assembly Self = Assembly.GetExecutingAssembly();
@@ -136,7 +136,9 @@ sealed class TogetherWindow : Form {
         if(old!=null){Controls.Remove(old);old.Dispose();}
     }
     async System.Threading.Tasks.Task<string> Player(string command){
-        if(command.Length>100)throw new ArgumentException();
+        if(command.Length>(command.StartsWith("import-auth:")?3072:100))throw new ArgumentException();
+        if(command=="account"||command=="login"||command=="logout"||command=="export-auth"||command.StartsWith("import-auth:"))
+            return await BiliAccount.Run(this,command,web!=null&&!web.IsDisposed?web.CoreWebView2:null);
         if(command=="close"){CloseMovie();return "ok";}
         var match=System.Text.RegularExpressions.Regex.Match(command,@"^open:(BV[A-Za-z0-9]{10}):([1-9][0-9]{0,3}):([0-9]{1,6})\z");
         if(match.Success){
@@ -147,22 +149,13 @@ sealed class TogetherWindow : Form {
             pane.KeyDown+=(s,e)=>{
                 if(e.KeyCode==Keys.Escape)BeginInvoke((Action)(()=>Post(new{escape=true})));
             };
-            var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(Program.Home,"VideoProfile"),new CoreWebView2EnvironmentOptions("--disable-features=WebRtcHideLocalIpsWithMdns --disable-background-networking --disable-sync --autoplay-policy=no-user-gesture-required --disable-backgrounding-occluded-windows"));
+            var core=await BiliAccount.Prepare(pane);
             if(pane!=web)return "closed";
-            await pane.EnsureCoreWebView2Async(env);
-            if(pane!=web)return "closed";
-            var core=pane.CoreWebView2;
-            core.Settings.AreHostObjectsAllowed=false;
-            core.Settings.IsWebMessageEnabled=false;
-            core.Settings.AreDevToolsEnabled=false;
-            core.Settings.AreDefaultContextMenusEnabled=false;
-            core.Settings.IsPasswordAutosaveEnabled=false;
-            core.Settings.IsGeneralAutofillEnabled=false;
-            core.NewWindowRequested+=(s,e)=>e.Handled=true;
-            core.PermissionRequested+=(s,e)=>{e.SavesInProfile=false;e.State=CoreWebView2PermissionState.Deny;};
-            core.DownloadStarting+=(s,e)=>e.Cancel=true;
-            string url="https://player.bilibili.com/player.html?bvid="+match.Groups[1].Value+"&p="+match.Groups[2].Value+"&t="+match.Groups[3].Value+"&autoplay=1&muted=0&danmaku=0";
-            core.NavigationStarting+=(s,e)=>e.Cancel=e.Uri!=url;
+            bool signed=await BiliAccount.IsSigned(core);
+            string url=signed
+                ? "https://www.bilibili.com/video/"+match.Groups[1].Value+"/?p="+match.Groups[2].Value+"&t="+match.Groups[3].Value
+                : "https://player.bilibili.com/player.html?bvid="+match.Groups[1].Value+"&p="+match.Groups[2].Value+"&t="+match.Groups[3].Value+"&autoplay=1&muted=0&danmaku=0";
+            core.NavigationStarting+=(s,e)=>e.Cancel=!BiliAccount.IsVideoUrl(e.Uri,url);
             core.Navigate(url);
             return "ok";
         }

@@ -49,9 +49,10 @@ if (!fs.existsSync(store)) {
     'CN=Together',
   )
 }
-const notices = ['react', 'react-dom', 'scheduler', 'lucide-react'].map(
-  (d) => d + '\n' + fs.readFileSync('node_modules/' + d + '/LICENSE', 'utf8'),
-)
+const notices = [
+  ...['react', 'react-dom', 'scheduler', 'lucide-react', 'jsqr'].map((d) => [d, 'LICENSE']),
+  ['qrcode', 'license'],
+].map(([d, f]) => d + '\n' + fs.readFileSync('node_modules/' + d + '/' + f, 'utf8'))
 fs.copyFileSync('player/control.js', cache + '/assets/control.js')
 fs.writeFileSync(
   cache + '/assets/Notices.txt',

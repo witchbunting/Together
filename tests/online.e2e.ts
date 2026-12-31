@@ -14,10 +14,9 @@ test('official Bilibili player on both Windows hosts', async () => {
           const result = await read(p, 'open:BV1CAxaeHEeH:7:85')
           if (!i)
             await p.evaluate((url) => {
-              const frame = document.createElement('iframe')
-              frame.sandbox.add('allow-scripts', 'allow-same-origin')
-              frame.allow = 'autoplay'
-              frame.src = url
+              const frame = document.createElement('webview')
+              frame.setAttribute('partition', 'persist:together-bilibili')
+              frame.setAttribute('src', url)
               document.body.append(frame)
             }, result)
           else await read(p, 'rect:20,80,550,260')
